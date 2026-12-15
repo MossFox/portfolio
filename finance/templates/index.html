@@ -1,0 +1,65 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Index
+{% endblock %}
+
+{% block main %}
+<tbody>
+    <table>
+        <h4> Your current stocks are: </h4>
+        <tr>
+            <th> Symbol </th>
+            <th> Amount </th>
+            <th> Price </th>
+            <th> Total price </th>
+            <th colspan=2> Buy / Sell </th>
+        </tr>
+        {% for test in test %}
+        <tr>
+            <td> {{test['Symbol']}} </td>
+            <td> {{test['Amount']}} </td>
+            <td> {{test['current_price'] | usd}} </td>
+            <td> {{test['total'] | usd}} </td>
+            <td>
+                <form action="/buy_sell" method="post">
+                    <input type="hidden" name="action" value="buy2">
+                    <input type="hidden" name="symbol" value="{{test['Symbol']}}">
+                    <input style="width: 50px;" autocomplete="off" name="shares" type="text">
+                    <button class="btn btn-primary" type="submit">Buy</button>
+                </form>
+            </td>
+            <td>
+                <form action="/buy_sell" method="post">
+                    <input type="hidden" name="action" value="sell2">
+                    <input type="hidden" name="symbol" value="{{test['Symbol']}}">
+                    <input style="width: 50px;" autocomplete="off" name="shares" type="text">
+                    <button class="btn btn-primary" type="submit">Sell</button>
+                </form>
+            </td>
+
+        </tr>
+        {% endfor %}
+    </table>
+    <br>
+    <br>
+    <table>
+        <tr>
+            <th> Your Cash balance </th>
+            <th> Total Balance </th>
+        </tr>
+        <tr>
+            <td> {{balance[0].cash | usd}} </td>
+            <td> {{total_cost | usd}} </td>
+        </tr>
+    </table>
+    <br>
+    <form action="/" method="post">
+        <div class="mb-3">
+            <h3> Make a deposit </h3>
+            <input autocomplete="off" autofocus class="form-control mx-auto w-auto" name="addcash" placeholder="Add Cash" type="number">
+        </div>
+        <button class="btn btn-primary" type="submit">Add Cash</button>
+    </form>
+</tbody>
+{% endblock %}

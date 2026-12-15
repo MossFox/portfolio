@@ -1,0 +1,418 @@
+{% load static %}
+<link href="{% static 'styles.css' %}" rel="stylesheet"></head>
+
+
+
+
+{% load dict_filters %}
+<p>Match page</p>
+<a href="/">Back</a>
+<div>
+    <form method="get" action="{% url 'match_page' %}">
+        <label for="match_show">Show Match table:</label>
+        {% if not match_show %}
+            <button name = "show_match" value="True"> Show </button>
+        {% endif %}
+        {% if match_show %}
+            <button name = "show_match" value=""> Hide </button>
+        {% endif %}
+    </form>
+</div>
+<div class="Match_table">
+    {% if match_show %}
+    <table border="1">
+        <tr>
+            <th>Staff / Pup</th>
+            {% for p in pup %}
+                <th>{{ p.name }}</th>
+            {% endfor %}
+        </tr>
+        {% for s in staff %}
+            <tr data-staff-id="{{ s.id }}">
+                <td>{{ s.name }}</td>
+                {% for p in pup %}
+                    {% get_match match_data s.id p.id as match_value %}
+                    <td class="match-cell {% if match_value is False %}match-false{% elif match_value is True %}match-true{% endif %}"
+                        data-staff="{{ s.id }}"
+                        data-pup="{{ p.id }}"
+                        data-value="{% if match_value is None %}none{% else %}{{ match_value|yesno:'true,false' }}{% endif %}">
+                        {{ match_value }}
+                    </td>
+                {% endfor %}
+            </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+</div>
+
+<div>
+    <form method="get" action="{% url 'match_page' %}">
+        <label for="show_table">Show full table:</label>
+        {% if not table_show %}
+            <button name = "show_table" value="True"> Show </button>
+        {% endif %}
+        {% if table_show %}
+            <button name = "show_table" value=""> Hide </button>
+        {% endif %}
+    </form>
+</div>
+
+{% if table_show %}
+    <div class="sticky-block-wrapper">
+        <table class="sticky-block-table">
+            <thead>
+                <tr>
+                    <th>Staff / Block</th>
+                    {% for sh in shifts %}
+                        <th>{{ sh.name }} / {{ sh.day }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in staff %}
+                    <tr>
+                        <td>{{ s.name }}</td>
+                        {% for sh in shifts %}
+                            {% get_block_match s.id sh.id as bm %}
+                            <td onclick="enableEdit2(this)" class="
+                                {% if bm %}
+                                    {% if bm.preference == 'High' %}pref-high{% endif %}
+                                    {% if bm.preference == 'Medium' %}pref-medium{% endif %}
+                                    {% if bm.preference == 'Low' %}pref-low{% endif %}
+                                {% endif %}
+                            ">
+                                <form method="post" action="{% url 'edit_block_match' %}">
+                                    {% csrf_token %}
+                                    {% if bm %}
+                                        <input type="hidden" name="bm_id" value="{{ bm.id }}">
+                                        <label>Preference:</label>
+                                        <span>{{ bm.preference }}</span>
+                                        <select name="preference" style="display:none;">
+                                            <option value="High" {% if bm.preference == "High" %}selected{% endif %}>High</option>
+                                            <option value="Medium" {% if bm.preference == "Medium" %}selected{% endif %}>Medium</option>
+                                            <option value="Low" {% if bm.preference == "Low" %}selected{% endif %}>Low</option>
+                                            <option value="none" {% if bm.preference == "none" %}selected{% endif %}>None</option>
+                                        </select>
+                                        <br>
+                                        <label>Match</label>
+                                        <span>{{ bm.block_match|yesno:"Yes,No" }}</span>
+                                        <input type="checkbox" name="match" {% if bm.block_match %}checked{% endif %} style="display:none;">
+                                        <br>
+                                        <label>Key Shift</label>
+                                        <span>{{ bm.key_shift|yesno:"Yes,No" }}</span>
+                                        <input type="checkbox" name="key_shift" {% if bm.key_shift %}checked{% endif %} style="display:none;">
+                                        <br>
+                                        <label>Score</label>
+                                        <span>{{ bm.score }}</span>
+                                        <input type="number" name="score" value="{{ bm.score }}" style="display:none; width: 50px;">
+                                        <br>
+
+                                        <button type="submit" style="display:none;">Save</button>
+                                    {% else %}
+                                        <input type="hidden" name="staff_id" value="{{ s.id }}">
+                                        <input type="hidden" name="block_id" value="{{ sh.id }}">
+                                        <label>Preference:</label>
+                                        <span>None</span>
+                                        <select name="preference" style="display:none;">
+                                            <option value="none">None</option>
+                                            <option value="Low">Low</option>
+                                            <option value="Medium">Medium</option>
+                                            <option value="High">High</option>
+                                        </select>
+                                        <br>
+                                        <label>Match</label>
+                                        <span>No</span>
+                                        <input type="checkbox" name="match" style="display:none;">
+                                        <br>
+                                        <label>Score</label>
+                                        <span>0</span>
+                                        <input type="number" name="score" value="0" style="display:none; width: 50px;">
+                                        <br>
+
+                                        <button type="submit" style="display:none;">Save</button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+<div>
+    <form method="get" action="{% url 'match_page' %}">
+        <label for="staff-select">Select Staff:</label>
+        <select id="staff-select" name="selected_staff" onchange="this.form.submit()">
+            <option value="">-- Choose Staff --</option>
+            {% for st in staff %}
+                <option value="{{ st.id }}" {% if st|stringformat:"s" == selected_staff %}selected{% endif %}>{{ st.name }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+{% if selected_staff %}
+    <div class="sticky-block-wrapper">
+        <table class="sticky-block-table">
+            <thead>
+                <tr>
+                    <th>Block / Staff</th>
+                    <th>{{ selected_staff.name }}</th>
+                </tr>
+                
+            </thead>
+            <tbody>
+                {% for sh in shifts %}
+                    <tr> 
+                        <td>{{sh.name}}</td>
+                    {% get_block_match selected_staff.id sh.id as bm %}
+                        <td onclick="enableEdit2(this)" class="
+                            {% if bm %}
+                                {% if bm.preference == 'High' %}pref-high{% endif %}
+                                {% if bm.preference == 'Medium' %}pref-medium{% endif %}
+                                {% if bm.preference == 'Low' %}pref-low{% endif %}
+                            {% endif %}
+                        ">
+                            <form method="post" action="{% url 'edit_block_match' %}">
+                                {% csrf_token %}
+                                {% if bm %}
+                                    <input type="hidden" name="bm_id" value="{{ bm.id }}">
+                                    <label>Preference:</label>
+                                    <span>{{ bm.preference }}</span>
+                                    <select name="preference" style="display:none;">
+                                        <option value="High" {% if bm.preference == "High" %}selected{% endif %}>High</option>
+                                        <option value="Medium" {% if bm.preference == "Medium" %}selected{% endif %}>Medium</option>
+                                        <option value="Low" {% if bm.preference == "Low" %}selected{% endif %}>Low</option>
+                                        <option value="none" {% if bm.preference == "none" %}selected{% endif %}>None</option>
+                                    </select>
+                                    <br>
+                                    <label>Match</label>
+                                    <span>{{ bm.block_match|yesno:"Yes,No" }}</span>
+                                    <input type="checkbox" name="match" {% if bm.block_match %}checked{% endif %} style="display:none;">
+                                    <br>
+                                    <label>Key Shift</label>
+                                    <span>{{ bm.key_shift|yesno:"Yes,No" }}</span>
+                                    <input type="checkbox" class="key-shift" name="key_shift" {% if bm.key_shift %}checked{% endif %} style="display:none;">
+                                    <br>
+                                    <label>Score</label>
+                                    <span>{{ bm.score }}</span>
+                                    <input type="number" name="score" value="{{ bm.score }}" style="display:none; width: 50px;">
+                                    <br>
+
+                                    <button type="submit" style="display:none;">Save</button>
+                                {% else %}
+                                    <input type="hidden" name="staff_id" value="{{ selected_staff.id }}">
+                                    <input type="hidden" name="block_id" value="{{ sh.id }}">
+                                    <label>Preference:</label>
+                                    <span>None</span>
+                                    <select name="preference" style="display:none;">
+                                        <option value="none">None</option>
+                                        <option value="Low">Low</option>
+                                        <option value="Medium">Medium</option>
+                                        <option value="High">High</option>
+                                    </select>
+                                    <br>
+                                    <label>Match</label>
+                                    <span>No</span>
+                                    <input type="checkbox" name="match" style="display:none;">
+                                    <br>
+                                    <label>Key Shift</label>
+                                    <span>No</span>
+                                    <input type="checkbox" class="key-shift" name="key_shift" style="display:none;">
+                                    <br>
+                                    <label>Score</label>
+                                    <span>0</span>
+                                    <input type="number" name="score" value="0" style="display:none; width: 50px;">
+                                    <br>
+
+                                    <button type="submit" style="display:none;">Save</button>
+                                {% endif %}
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <form method="post" action="{% url 'edit_block_match' %}" id="bulk-save-form">
+            {% csrf_token %}
+            <input type="hidden" name="bulk" value="1">
+            <button type="submit">Save All</button>
+        </form>
+    </div>
+{% endif %}
+
+
+<style>
+    table, th, td {
+      border: 2px solid black;
+    }
+
+    .entry {
+        border: 2px solid rgb(2, 119, 12);
+    }
+
+    /* Scoped styles for .sticky-block-table only */
+    .sticky-block-wrapper {
+        overflow: auto;
+        max-height: 80vh;
+        
+    }
+
+    .sticky-block-table table tr:hover {
+        background-color: #5eff00; 
+        cursor: pointer; 
+    }
+
+    .sticky-block-table {
+        border-collapse: collapse;
+        width: max-content;
+    }
+
+    .sticky-block-table th,
+    .sticky-block-table td {
+        padding: 8px;
+        text-align: center;
+        border: 1px solid #ccc;
+        min-width: 120px;
+        background: white;
+    }
+
+    /* Sticky header */
+    .sticky-block-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #f9f9f9;
+    }
+
+    /* Sticky first column */
+    .sticky-block-table th:first-child,
+    .sticky-block-table td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background: #f0f0f0;
+    }
+
+    /* Top-left corner cell */
+    .sticky-block-table thead th:first-child {
+        z-index: 3;
+    }
+
+    .pref-high {
+        background-color: #c8f7c5 !important; /* light green */
+    }
+    .pref-medium {
+        background-color: #fff6b0 !important; /* light yellow */
+    }
+    .pref-low {
+        background-color: #f8c1c1 !important; /* light red */
+    }
+</style>
+
+<script src="{% static 'scripts.js' %}"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const cells = document.querySelectorAll('.match-cell');
+
+    cells.forEach(cell => {
+        cell.addEventListener('click', function () {
+        let currentValueStr = cell.dataset.value;
+        let currentValue;
+
+        if (currentValueStr === 'true') {
+            currentValue = true;
+        } else if (currentValueStr === 'false') {
+            currentValue = false;
+        } else if (currentValueStr === 'none') {
+            // treat None as False initially:
+            currentValue = false;
+        } else {
+            // fallback
+            currentValue = false;
+        }
+
+        const newValue = !currentValue;
+
+        // Update UI and data attribute as before
+        cell.dataset.value = newValue ? 'true' : 'false';
+        cell.textContent = newValue ? 'True' : 'False';
+
+        cell.classList.remove('match-true', 'match-false');
+        cell.classList.add(newValue ? 'match-true' : 'match-false');
+
+            // Send update to server
+            const staffId = cell.dataset.staff;
+            const pupId = cell.dataset.pup;
+
+            fetch("{% url 'toggle_match' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({
+                    staff_id: staffId,
+                    pup_id: pupId,
+                    new_value: newValue
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                console.log("Updated:", data);
+            })
+            .catch(err => {
+                console.error("Error:", err);
+            });
+        });
+    });
+
+    // Helper to get CSRF token
+    function getCookie(name) {
+        const cookieValue = document.cookie
+            .split('; ')
+            .find(row => row.startsWith(name + '='))
+            ?.split('=')[1];
+        return cookieValue;
+    }
+});
+
+document.getElementById('bulk-save-form').addEventListener('submit', function (e) {
+    const bulkForm = this;
+    Array.from(bulkForm.querySelectorAll('[data-bulk]')).forEach(el => el.remove());
+
+    const cellForms = document.querySelectorAll('.sticky-block-table td form');
+    let counter = 0;
+
+    cellForms.forEach(form => {
+        if (form.dataset.edited === 'true') {
+            console.log(`Saving form ${counter}`);
+
+            Array.from(form.elements).forEach(input => {
+                const clone = input.cloneNode(true);
+
+                // Force current value to be copied
+                clone.value = input.value;
+
+                // Handle checkboxes properly
+                if (input.type === 'checkbox') {
+                    clone.checked = input.checked;
+                    if (input.checked) {
+                        clone.setAttribute('checked', 'checked');
+                    } else {
+                        clone.removeAttribute('checked');
+                    }
+                }
+
+                clone.name = `entries-${counter}-${input.name}`;
+                clone.setAttribute('data-bulk', 'true');
+                bulkForm.appendChild(clone);
+            });
+
+            counter++;
+        }
+    });
+});
+</script>

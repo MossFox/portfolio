@@ -1,0 +1,201 @@
+{% load static %}
+<link href="{% static 'styles.css' %}" rel="stylesheet"></head>
+<a href="/">Back</a>
+<p> View / create shift blocks</p>
+
+<div>
+    <form method="get" action="{% url 'shift_block' %}">
+        <label for="day-select">Select a Day:</label>
+        <select id="day-select" name="selected_day" onchange="this.form.submit()">
+            <option value="">-- Choose a Day --</option>
+            {% for d in days %}
+                <option value="{{ d }}" {% if d|stringformat:"s" == selected_day %}selected{% endif %}>{{ d }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+<div class="schedule_table_div">
+    {% if selected_day %}
+    <div>
+        <form action="{% url 'get_previous_day' selected_day %}" method="post">
+            {% csrf_token %}
+            <button name="action" value="previous" type="submit">Previous day</button>
+        </form>
+    </div>
+
+    <div>
+        <form action="{% url 'get_previous_day' selected_day %}" method="post">
+            {% csrf_token %}
+            <button name="action" value="next" type="submit">Next day</button>
+        </form>
+    </div>
+        <h2>Schedule for {{ selected_day }}</h2>
+
+        <form method="post" action="{% url 'shift_block_edit' %}">
+            {% csrf_token %}
+            <table border="1" class="schedule_table">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Pup</th>
+                        <th>Time</th>
+                        <th>Total Hours</th>
+                        <th>Flexible</th>
+                        <th>Gender</th>
+                        <th>Edit</th>
+                        <th>Select</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in schedule %}
+                        <tr>
+                            <td>{{ item.day }}</td>
+                            <td>{{ item.pup.name }}</td>
+
+                            <!-- Start and End Time -->
+                            <td onclick="enableEdit(this)">
+                                <span>{{ item.start_time }} - {{ item.end_time }}</span>
+                                <input type="number" name="start_time_{{ item.id }}" value="{{ item.start_time }}" min="0" max="24" style="display:none; width: 50px;">
+                                <input type="number" name="end_time_{{ item.id }}" value="{{ item.end_time }}" min="0" max="24" style="display:none; width: 50px;">
+                            </td>
+
+                            <td>{{ item.total_h }}</td>
+
+                            <!-- Flexible -->
+                            <td onclick="enableEdit(this)" {% if item.flexible %}class="green"{% else %}class="red"{% endif %}>
+                                <span>{{ item.flexible|yesno:"Yes,No" }}</span>
+                                <input type="checkbox" name="flexible_{{ item.id }}" {% if item.flexible %}checked{% endif %} style="display:none;">
+                            </td>
+
+                            <!-- Preference -->
+                            <td onclick="enableEdit(this)">
+                                <span class="pref-text">{{ item.pup.pref }}</span>
+                                <select name="preference_{{ item.id }}" class="pref-select" style="display:none;">
+                                    {% for g in genders %}
+                                        <option value="{{ g.id }}" {% if item.pup.pref.id == g.id %}selected{% endif %}>{{ g }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+
+                            <!-- Save button per row -->
+                            <td>
+                                <button type="submit" name="action" value="save_{{ item.id }}">Save</button>
+                            </td>
+
+                            <!-- Select for combining -->
+                            <td>
+                                <input type="checkbox" name="selected_shifts" value="{{ item.id }}">
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- Combine section -->
+            <label for="new_name">New Schedule Name:</label>
+            <input type="text" name="new_name">
+
+            <label for="gender">Gender Preference:</label>
+            <select name="gender">
+                <option value="">-- Choose preference --</option>
+                {% for gender in genders %}
+                    <option value="{{ gender.id }}">{{ gender }}</option>
+                {% endfor %}
+            </select>
+
+            <input type="hidden" name="selected_day" value="{{ selected_day }}">
+            <button type="submit" name="action" value="combine">Combine Selected Shifts</button>
+        </form>
+    {% endif %}
+</div>
+
+
+<div class = "blocks">
+    {% if selected_day %}
+        <h2>Schedule for {{ selected_day }}</h2>
+
+            <table border="1" class="schedule_table">
+                <thead>
+                    <tr>
+                        <th>Block Name</th>
+                        <th>Day</th>
+                        <th>Pup</th>
+                        <th>Time</th>
+                        <th>Total Hours</th>
+                        <th>Flexible</th>
+                        <th>Preference</th>
+                        <th>Rotates</th>
+                        <th>Delete</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in shifts_block %}
+                        <tr>
+                            <form method="post" action="{% url 'shift_block_edit' %}">
+                            {% csrf_token %}
+                                <input type="hidden" name="block" value="{{item.id}}">
+                                <input type="hidden" name="selected_day" value="{{ selected_day }}">
+                                <td>
+                                    <span>{{item.name}}</span>
+                                </td>
+                                
+                                <!-- Day (required) -->
+                                <td>
+                                    <span>{{ selected_day }} {% if selected_day != item.end_day %} - {{item.end_day}} {% endif %}</span>
+                                </td>
+
+                                <!-- Pup -->
+                                <td>
+                                    {% for pups in item.shifts.all %}
+                                        <span>{{ pups.pup.name }}</span>
+                                        <br>
+                                    {% endfor %}
+                                </td>
+
+                                <!-- Start and End Time -->
+                                <td>
+                                    {% for time in item.shifts.all %}
+                                        <span>{{ time.start_time }} - {{ time.end_time }}</span>
+                                        <br>
+                                    {% endfor %}
+                                </td>
+
+                                <!-- Total Hours -->
+                                <td>
+                                    <span>{{ item.total }}</span>
+                                </td>
+
+                                <!-- Flexible -->
+                                <td {% if item.flexible %}class="green"{% else %}class="red"{% endif %}>
+                                    <span>{{ item.flexible|yesno:"Yes,No" }}</span>
+                                </td>
+
+                                <!-- Preference -->
+                                <td>
+                                <span>{{ item.gender }}</span>
+                                </td>
+
+                                <!-- Rotates -->
+                                <td {% if item.rotation %}class="green"{% else %}class="red"{% endif %}>
+                                    <span>{{ item.rotation|yesno:"Yes,No" }}</span>
+                                </td>
+
+                                <td>
+                                    <button type="submit" name = "action" value="delete">Delete</button>
+                                </td>
+                            </form>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        
+    {% endif %}
+</div>
+
+<script src="{% static 'scripts.js' %}"></script>
+
+
+
+
+<!-- ADD OPTION TO EDIT BLOCKS  -->

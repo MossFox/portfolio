@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+
+<html lang="en">
+    <head>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4" crossorigin="anonymous"></script>
+        <link href="styles.css" rel="stylesheet">
+        <title>My Webpage</title>
+    </head>
+    <body>
+        <div style="text-align:center">
+        <h1> Owl </h1>
+        <h2> A real hoot </h2>
+        <img src="img/owl.jpg" alt=" Baby Owl" style="width:500px;height:300px;">
+        <br>
+        <script>
+            function play() {
+              var audio = document.getElementById("audio");
+              audio.play();
+            }
+          </script>
+          <input type="button" value="PLAY" onclick="play()">
+          <audio id="audio" src="sound/owl.mp3"></audio>
+    </div>
+    <div class="accordion" id="accordionExample">
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingOne">
+            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+              Fun fact #1
+            </button>
+          </h2>
+          <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+            <div class="accordion-body">
+              <strong> Not all owls hoot. </strong> Great Horned Owls and Barred Owls are vocal birds that make the traditional hooting sounds that you may already associate with owls (including the Barred Owl’s famous call, “Who cooks for you? Who cooks for you all?”). Despite their name, Eastern Screech-Owls do not screech but make sounds of whinnies and soft trills.
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingTwo">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                Fun fact #2
+            </button>
+          </h2>
+          <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+            <div class="accordion-body">
+              <strong> Their eyes are not true “eyeballs”. </strong> Owls have large, tube-shaped eyes that are completely immobile. Their retinas contain many rod cells for excellent night vision and depth perception for hunting.
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingThree">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                Fun fact #3
+            </button>
+          </h2>
+          <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+            <div class="accordion-body">
+              <strong> Many owls have asymmetrical ears. </strong> Some species of owls have one ear opening higher than the other. This unique adaptation allows the owl to determine what height and direction a sound is coming from.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center">
+        <button class="button" onclick="window.location.href='https://special-space-capybara-4jj5rqwwxqpvh74gr-8080.app.github.dev/index.html'"> Index </button>
+        <button class="button" onclick="window.location.href='https://special-space-capybara-4jj5rqwwxqpvh74gr-8080.app.github.dev/fox.html'"> Fox </button>
+        <button class="button" onclick="window.location.href='https://special-space-capybara-4jj5rqwwxqpvh74gr-8080.app.github.dev/crow.html'"> Crow </button>
+        <button class="button" onclick="window.location.href='https://special-space-capybara-4jj5rqwwxqpvh74gr-8080.app.github.dev/magpie.html'"> Magpie </button>
+        <button class="button" onclick="window.location.href='https://special-space-capybara-4jj5rqwwxqpvh74gr-8080.app.github.dev/octopus.html'"> Octopus </button>
+        <br>
+        <button class="button" onclick="window.location.href='https://special-space-capybara-4jj5rqwwxqpvh74gr-8080.app.github.dev/trivia.html'"> Take the Test </button>
+      </div>
+    </body>
+</html>

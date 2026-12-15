@@ -1,0 +1,228 @@
+1) right now it checks for staff contract and based on the contract (39h, 0h or between 39 and 0)
+creates a ordered list with 39 being front of the list (high priority) and 0h being last on the 
+list (low priority). Everything inbetween is set in the middle. 
+
+then it starts looping through week numbers list (they are 1-4), then loops through a list of 
+days (the list goes Sat, Sun, Mon and st). Then based on the day it looks up the shift blocks 
+and shifts on that day and tries to assign them to staff (first blocks, then shifts). 
+
+once shifts are assigned to the assigned shifts model, it checks the assigned shifts for 
+flexibility, to try and close the gaps between the shifts, by moving the flexible shifts closer 
+together. 
+
+and finally, it moves all the assigned shifts into the Rota model and deletes all the entries 
+from Assigned shifts. it pretty much involves all  the models i have defined. each shift is 
+checked to be a match for staff, if assigning the shift puts staff into overtime and if they 
+are available on certain days.
+
+2) i get a lot of shifts in the unassigned slot, I have "WN" - aka night shifts which start on 
+say Monday (20-24) and end on tuesday (0-8) that are combined into blocks. It mostly works ok, but it doesn't assign the shifts between friday and saturday correctly. Mostly assigning the saturday 0-8 shift and leaving 20-24 on friday as unassigned; I am also trying to keep track of staff days off. I want staff to have every other weekend off, hence why i had the list to start from Saturday, as the program was checking the staff object for their weeks_on numbers - meaning if they are week_on1=1 and week_on2=3 - this means that staff work the first and third weekends and off on weekends 2 and 4. IF you can suggest a better way to do this - please do; I am not sure my current que method is an efficient way to generate the rota, as it goes one way and doesn't always check for the better fit. I wonder if it is more time consuming also.
+
+3) I want staff who have 39h contracts to get their hours, staff who have 0h contracts don't 
+have to get shifts unless there is overtime (aka all other staff received their hours)
+The preferences of my pups are respected (tbh works well already)
+Would like to have even shifts with staff getting at least 2 days off rather than working every 
+day. 
+Realisticaly, i need to implement a function that allows contract staff to do overtime, but it 
+also tracks how much hours they do over the 4 weeks, as if they  do more one week, they can do 
+less the week after - as long as they do their total contract hours over the curse of the month.
+
+4) All blocks are assigned well and to the according staff. Very  little manual change 
+required. Staff hours met. All pup hours are covered. Very little unassigned shifts. Staff 
+hours are exact over the course of 4 weeks (sometimes it'll be 5 due to calendar month set up,
+but this can be adjusted later). As little gaps between shifts as possible (once everything is 
+working fine, would like to add a consideration for travel time between pups, which is being 
+accounted for when adjusting flexible shifts). 
+
+
+
+
+✅ Summary of Current System
+You’re doing this:
+
+Prioritizing staff by contract hours (39h > part-time > 0h)
+
+Looping through weeks (1-4) and days (Sat → Sun → Mon → …)
+
+Assigning blocks/shifts by checking:
+
+Matching gender preference
+
+Contract hours
+
+Availability
+
+Weekend schedule (weeks_on)
+
+Flexibility optimization: Moving flexible shifts to close gaps
+
+Finalization: Moves assigned shifts to Rota, resets AssignedShift
+
+🔴 Current Issues
+1. Weekend overnight shifts (Fri 20–24 + Sat 0–8) are split
+This is likely caused by your day-by-day processing. You're treating shifts by day, 
+but overnight shifts cross days. Your block detection isn't grouping them correctly.
+
+2. Too many unassigned shifts
+Possibly caused by:
+
+Linear assignment algorithm (first-fit)
+
+Inflexible matching (no backtracking or reassignment)
+
+Lack of dynamic load balancing over weeks
+
+Doesn’t look ahead or try alternatives
+
+3. Staff not guaranteed 2 days off or alternate weekends
+Your weekend logic is fragile. It assumes:
+
+python
+Copy
+Edit
+if week_number in [staff.week_on1, staff.week_on2]
+But doesn't take rest days into account or smartly rotate them.
+
+4. No overtime balancing across weeks
+You're only checking per-week contract violations, not total 4-week averages.
+
+✅ What You Want
+Goal	Notes
+All contract staff meet their total monthly contract hours (not necessarily weekly)	✅
+0h staff fill in if contract staff are covered	✅
+Weekends are respected: staff work alternate weekends	✅
+At least 2 days off per staff	✅
+Minimize unassigned shifts	✅
+Keep flexible shifts tight (few gaps)	✅
+In future: add travel time optimization	➕
+
+✅ Recommendations
+🧠 1. Change your assignment model to be week-based, not day-based
+Your current daily loop causes fragmentation — especially for overnight shifts.
+
+Instead:
+For each week:
+
+Group shifts into logical shift blocks
+
+For each staff member, simulate a weekly plan
+
+Find combinations of shifts that get them close to their hours
+
+Respect overnight continuity
+
+Avoid breaking weekend-off rule
+
+Add 2-day-off constraint
+
+Then assign the best-fit plan to the staff.
+
+🧠 2. Implement a "fit score" system
+Instead of doing linear first-fit assignment, create a scoring function that ranks how 
+good each staff is for a shift or block.
+
+Factors to include in score:
+
+Is this their working weekend?
+
+Will it put them over contract?
+
+Will it make them work too many consecutive days?
+
+Are they already at their hours?
+
+Will this create a gap or extend a streak?
+
+Then assign the shift to the best available staff (highest score), not just first-in-list.
+
+🔁 3. Allow reassignment ("backtracking")
+Sometimes you’ll find a shift that nobody fits well into — unless a previous assignment is 
+tweaked. Keep a second pass where you:
+
+Look at unassigned shifts
+
+Re-evaluate if earlier assignments can be optimized
+
+(You can use networkx, ortools, or your own greedy retry system for this.)
+
+📆 4. Track overtime across all 4 weeks
+Create a staff tracker that stores:
+
+python
+Copy
+Edit
+{
+  staff.id: {
+    "contract": 39,
+    "week_totals": [36, 42, 40, 38],
+    "current_total": 156,
+    "remaining": contract - current_total
+  }
+}
+Let someone do overtime one week, but try to compensate by reducing their load the next.
+
+📊 5. Assign 2+ days off explicitly
+Before assigning anything:
+
+Preallocate two "rest days" per week per staff (e.g. Mon/Tue, or Sat/Sun if it's their off 
+weekend)
+
+Don’t assign shifts on those unless absolutely necessary
+
+If a shift lands on a rest day, apply a penalty to their fit score
+
+🔄 6. Update overnight shift logic
+Treat any shift that crosses midnight as a single block, and assign it as such, even if it 
+spans two days. Update your loop to group:
+
+Fri 20–24 + Sat 0–8 → treated as a single ShiftBlock entity
+
+You can use a helper like:
+
+python
+Copy
+Edit
+def group_overnight_blocks(shift_blocks):
+    grouped = []
+    used_ids = set()
+    for block in shift_blocks:
+        if block.id in used_ids:
+            continue
+        if block.ends_next_day:
+            next_block = find_next_morning_block(block)
+            if next_block:
+                grouped.append(combine_blocks(block, next_block))
+                used_ids.update([block.id, next_block.id])
+            else:
+                grouped.append(block)
+        else:
+            grouped.append(block)
+    return grouped
+✅ Suggested Structure
+Loop per week:
+
+Get all shift blocks for the week
+
+Group overnight blocks
+
+Build availability matrix of staff
+
+Score all blocks for all staff
+
+Assign blocks greedily or via optimizer
+
+Apply flexible shift optimization
+
+Save assignments
+
+✅ Want Help Rewriting the Algorithm?
+If you send the current rota generation code (or pseudocode), I can help you:
+
+Refactor it to be week-first, not day-first
+
+Add overtime tracking
+
+Implement fit score-based assignment
+
+Add reassignment / optimization step
+

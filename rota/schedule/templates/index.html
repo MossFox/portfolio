@@ -1,0 +1,265 @@
+
+{% load static %}
+<link href="{% static 'styles.css' %}" rel="stylesheet"></head>
+
+<a href="/admin">Admin</a>
+<a href="/match">Match graph</a>
+<a href="/schedule_editor">Schedule Editor</a>
+<a href="/shift_block">Shift block Editor</a>
+
+
+<div class="container"> 
+    <div class="actions_container">
+        <button id ="add_p" type="submit">Add Pup</button>
+
+        <button id ="add_staff" type="submit">Add Staff</button>
+
+        <button id ="add_s" type="submit">Add schedule</button>
+
+        <div id="p_box"> Add new Pup </div>
+
+        <div id="staff_box"> Add new Staff </div>
+
+        <div id="s_box"> Add new schedule </div>
+
+        <P>Make rota</P>
+        <form action="{% url 'create_rota' %}" method="post">
+            {% csrf_token %}
+            <button type="submit">Make rota</button>
+        </form>
+        <form action="{% url 'clear' %}" method="post">
+            {% csrf_token %}
+            <button id ="clear" type="submit">Clear rota</button>
+        </form>
+
+        <P>Match test</P>
+        <form action="{% url 'match_test' %}" method="post">
+            {% csrf_token %}
+            <select name="staff" id="staff">
+                <option> Staff </option>
+                {% for s in staff %}
+                    <option value="{{s.name}}"> {{s.name}}</option>
+                {% endfor %}
+            </select>
+            <select name="pup" id="pup">
+                <option> Pup </option>
+                {% for t in pup %}
+                    <option value="{{t.name}}"> {{t.name}}</option>
+                {% endfor %}
+            </select>
+            <input type="hidden" name="action" value="test">
+            <button type="submit">Test</button>
+        </form>
+    </div>
+    <div class="details">
+        <div class="staff">
+            <h1> Staff </h1>
+
+            Total hours: {{staff_total}}
+        </div>
+        <div class="pup_details">
+            <h1> Pups </h1>
+
+            Total hours: {{pup_total}}
+        </div>
+    </div>
+</div>
+<br>
+
+<div class="container">
+    <div>
+        {% for number, queryset in rotas.items %}
+            <div>
+                <p> Week {{number}}</p>
+                <table>
+                    <tr>
+                        <th>Person</th>
+                        <th>Monday</th>
+                        <th>Tuesday</th>
+                        <th>Wednesday</th>
+                        <th>Thursday</th>
+                        <th>Friday</th>
+                        <th>Saturday</th>
+                        <th>Sunday</th>
+                        <th> Contract </th>
+                        <th> Total Hours</th>
+                    </tr>
+                    {% for s in staff %}
+                    <tr data-staff-id="{{ s.id }}">
+                        <td>{{ s.name }}</td>
+
+                        {% for day in days %}
+                            <td class="dropzone" 
+                            data-staff-id="{{ s.id }}" 
+                            data-day="{{ day }}"
+                            data-staff-g="{{s.gender}}"
+                            >
+                                {% for rota in queryset %}
+                                    {% if rota.staff.id == s.id and rota.slot.day == day %}
+                                        <div class="
+                                            {% if rota.clash %}
+                                                clash
+                                            {% else %}
+                                                entry
+                                            {% endif %}" 
+
+                                            id="shift-{{ rota.id }}"
+
+                                            draggable="true" 
+                                            data-shift-id="{{ rota.id }}" 
+                                            data-start-time="{{ rota.slot.start_time}}" 
+                                            data-day="{{ day }}" 
+                                            staff-g="{{s.gender}}" 
+                                            pup-pref="{{rota.slot.pup.pref}}">
+                                            
+                                            {{ rota.start_time }}-{{rota.end_time}} {{ rota.slot.pup.name }}<br>
+                                        </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </td>
+                        {% endfor %}
+                        <td> {{s.contract}}</td>
+                        {% for number2, total in totals.items %}
+                            {% for tot in total %}
+                                {% if number == number2 %}
+                                    {% if tot.staff == s %}
+                                        <td class="
+                                            {% if tot.total == s.contract %}
+                                                matched
+                                            {% elif tot.total < s.contract %}
+                                                under
+                                            {% else %}
+                                                over
+                                            {% endif %}
+                                        ">
+                                        {{tot.total}} / {{tot.difference}}
+                                        </td>
+                                    {% endif %}
+                                {% endif %}
+                            {% endfor %}
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+            <br>
+            <div>
+                <table>
+                    <tr>
+                        <th> Puppy </th>
+                        <th>Monday</th>
+                        <th>Tuesday</th>
+                        <th>Wednesday</th>
+                        <th>Thursday</th>
+                        <th>Friday</th>
+                        <th>Saturday</th>
+                        <th>Sunday</th>
+                        <th> Contract </th>
+                        <th> Total Hours</th>
+                    </tr>
+                    {% for p in pup %}
+                    <tr data-staff-id="{{ s.id }}">
+                        <td>{{ p.name }}</td>
+
+                        {% for day in days %}
+                            <td>
+                                {% for rota in queryset %}
+                                    {% if rota.slot.pup == p and rota.slot.day == day %}
+                                        <div class="
+                                            {% if rota.staff.name == 'Unassigned' %}
+                                                under
+                                            {% else %}
+                                                entry
+                                            {% endif %}
+                                        ">
+                                            {{ rota.staff.name }}: {{ rota.start_time }} - {{ rota.end_time }}<br>
+                                        </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </td>
+                        {% endfor %}
+                        <td> {{p.total_h}} </td>
+                        {% for number3, total in pup_totals.items %}
+                            {% for tot in total %}
+                                {% if number == number3 %}
+                                    {% if tot.pup == p %}
+                                        <td class="
+                                            {% if tot.total == p.total_h %}
+                                                matched
+                                            {% elif tot.total < p.total_h %}
+                                                under
+                                            {% else %}
+                                                over
+                                            {% endif %}
+                                        ">
+                                        {{tot.total}} / {{tot.difference}}
+                                        </td>
+                                    {% endif %}
+                                {% endif %}
+                            {% endfor %}
+                        {% endfor %} 
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        {% endfor %}
+    </div>
+    <div>
+        <table>
+            <tr>
+                <th>Staff</th>
+                <th>Week1</th>
+                <th>Week2</th>
+                <th>Week3</th>
+                <th>Week4</th>
+            </tr>
+    
+            {% for s in staff %}
+                <tr>
+                    <td> {{s.name}} </td>
+                    {% for number2, total in totals.items %}
+                        {% for tot in total %}
+                            {% if tot.staff == s %}
+                                <td class="
+                                    {% if tot.total == s.contract %}
+                                        matched
+                                    {% elif tot.total < s.contract %}
+                                        under
+                                    {% else %}
+                                        over
+                                    {% endif %}
+                                ">
+                                {{tot.total}} 
+                                </td>
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<style>
+    table, th, td {
+      border: 2px solid black;
+    }
+
+    .entry {
+        border: 2px solid rgb(2, 119, 12);
+    }
+</style>
+
+<script src="{% static 'scripts.js' %}"></script>
+
+<script>
+    window.addEventListener('DOMContentLoaded', event => {
+        add_pup()
+        add_staff()
+        add_schedule()
+        pop_pop()
+        sortAllDropzones()
+        drag()
+
+    })
+</script>

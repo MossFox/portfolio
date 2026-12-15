@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+
+<html lang="en">
+    <head>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4" crossorigin="anonymous"></script>
+        <link href="styles.css" rel="stylesheet">
+        <title>My Webpage</title>
+    </head>
+    <body>
+        <div style="text-align:center">
+        <h1> Crow </h1>
+        <h2> Will peck you </h2>
+        <img src="img/crow.jpg" alt="Baby crow" style="width:500px;height:300px;">
+        <br>
+        <script>
+            function play() {
+              var audio = document.getElementById("audio");
+              audio.play();
+            }
+          </script>
+          <input type="button" value="PLAY" onclick="play()">
+          <audio id="audio" src="sound/crow.wav"></audio>
+    </div>
+    <div class="accordion" id="accordionExample">
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingOne">
+            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+              Fun fact #1
+            </button>
+          </h2>
+          <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+            <div class="accordion-body">
+              <strong> Crows Don't Just Use Tools; They Also Make Them. </strong> Many corvids use tools, but New Caledonian crows are especially advanced. Like chimps, they use sticks or other plant matter to fish insects out of crevices. That alone is impressive, especially without hands, but it's just one of many tricks up their sleeves. In addition to choosing tools that are naturally well-shaped for a particular task, New Caledonian crows also manufacture tools in the wild, which is much rarer than just using found objects. This ranges from trimming the leaves off a stick to creating their own hook-shaped tools from twigs, leaves, and thorns.
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingTwo">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                Fun fact #2
+            </button>
+          </h2>
+          <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+            <div class="accordion-body">
+              <strong> Crows Hold Funerals for Their Dead. </strong> Crows are famous for holding "funerals" when one of their kind has died. It might be a lone individual or a group of crows — known as a murder, of course — and it may be solemnly quiet or cacophonous. In some cases the crows may keep a vigil over the fallen bird for days on end. Could they really be mourning?
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingThree">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                Fun fact #3
+            </button>
+          </h2>
+          <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+            <div class="accordion-body">
+              <strong> Crows Gossip, Hold Grudges, and Know Who You Are. </strong> Several kinds of corvids have demonstrated a knack for recognizing human faces. Magpies and ravens, for example, are both known to scold specific researchers who have gotten too close to their nests in the past, regardless of what the researchers wear. Some of the best evidence of this ability comes from crows in Washington state, where Swift and her colleagues have done extensive testing on the birds' reactions to human faces they've learned to distrust.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center">
+        <button class="button" onclick="window.location.href='https://special-space-capybara-4jj5rqwwxqpvh74gr-8080.app.github.dev/index.html'"> Index </button>
+        <button class="button" onclick="window.location.href='https://special-space-capybara-4jj5rqwwxqpvh74gr-8080.app.github.dev/fox.html'"> Fox </button>
+        <button class="button" onclick="window.location.href='https://special-space-capybara-4jj5rqwwxqpvh74gr-8080.app.github.dev/magpie.html'"> Magpie </button>
+        <button class="button" onclick="window.location.href='https://special-space-capybara-4jj5rqwwxqpvh74gr-8080.app.github.dev/owl.html'"> Owl </button>
+        <button class="button" onclick="window.location.href='https://special-space-capybara-4jj5rqwwxqpvh74gr-8080.app.github.dev/octopus.html'"> Octopus </button>
+        <br>
+        <button class="button" onclick="window.location.href='https://special-space-capybara-4jj5rqwwxqpvh74gr-8080.app.github.dev/trivia.html'"> Take the Test </button>
+      </div>
+    </body>
+</html>

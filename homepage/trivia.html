@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+
+<html lang="en">
+    <head>
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&display=swap" rel="stylesheet">
+        <link href="styles.css" rel="stylesheet">
+        <title>Trivia!</title>
+    </head>
+    <body>
+        <div class="header">
+            <h1>Lets see what you've learned!</h1>
+        </div>
+        <div class="container">
+            <div class="section">
+                <h2> Multiple Choice </h2>
+                <hr>
+                <div class="question1"></div>
+                    <h3> Q1: Foxes are known to play with?</h3>
+                    <p class="result"></p>
+                    <button class="correct"> Balls</button>
+                    <button class="wrong"> Toys </button>
+                    <button class="wrong"> Food </button>
+                    <button class="wrong"> Water </button>
+                </div>
+                <hr>
+                <div class="question2">
+                    <h3> Q2: Owls have asymetrical ?</h3>
+                    <p class="result"></p>
+                    <button class="wrong"> Eyes </button>
+                    <button class="wrong"> Wings </button>
+                    <button class="wrong"> Claws </button>
+                    <button class="correct"> Ears </button>
+                </div>
+                <div class="question3">
+                    <h3> Q3: Crows can make ?</h3>
+                    <p class="result"></p>
+                    <button class="wrong"> Screaming noises </button>
+                    <button class="correct"> Tools </button>
+                    <button class="wrong"> Burrows </button>
+                    <button class="wrong"> Signs </button>
+                </div>
+                <div class="question4">
+                    <h3> Q4: Magpies can ? </h3>
+                    <p class="result"></p>
+                    <button class="wrong"> Count to 30 </button>
+                    <button class="wrong"> Smell their food </button>
+                    <button class="wrong"> Steal coins </button>
+                    <button class="correct"> Recognise themselves in the mirror </button>
+                </div>
+                <div class="question5">
+                    <h3> Q5: Octopus is known to ? </h3>
+                    <p class="result"></p>
+                    <button class="wrong"> See in the dark </button>
+                    <button class="wrong"> Play with stones </button>
+                    <button class="correct"> Camouflage </button>
+                    <button class="wrong"> Shed skin </button>
+                </div>
+                <br>
+                <div style="text-align:center">
+                <label for="file">Test Progress:</label>
+                <div id="score"> 0 </div>
+                <progress id="file" value="0" max="100"> % </progress>
+                </div>
+        </div>
+            <a href=" https://special-space-capybara-4jj5rqwwxqpvh74gr-8080.app.github.dev/index.html " class="back" > Back </a>
+            <script >
+                let progressBar = document.getElementById('file');
+                let buttons = document.querySelectorAll('.wrong, .correct');
+                let total = 0;
+                for (let i = 0; i < buttons.length; i++){
+                    buttons[i].onclick = function(){
+                        let rP = this.parentElement.querySelector('.result');
+                        if (this.classList.contains('wrong'))
+                        {
+                            this.style.backgroundColor = 'red';
+                            rP.innerHTML = "Incorrect"
+                            let parentDiv = this.parentElement;
+                            let allButtons = parentDiv.querySelectorAll('button');
+                            for (let j = 0; j < allButtons.length; j++) {
+                                allButtons[j].disabled = true;
+                            }
+                        }
+                        if (this.classList.contains('correct'))
+                        {
+                            this.style.backgroundColor = 'green';
+                            rP.innerHTML = "Correct"
+                            progressBar.value = progressBar.value + 20;
+                            let parentDiv = this.parentElement;
+                            let allButtons = parentDiv.querySelectorAll('button');
+                            total = total + 20;
+                            console.log(total)
+                            if (total == 100){
+                                Swal.fire({
+                                title: 'Congratulations',
+                                text: 'You got 100%',
+                                icon: 'info',
+                                customClass: {
+                                    icon: 'my-custom-class'
+                                },
+                                confirmButtonText: 'OK'
+                                    }
+                                )
+                            };
+                            document.querySelector('#score').innerHTML = total;
+                            for (let j = 0; j < allButtons.length; j++) {
+                                allButtons[j].disabled = true;
+                            }
+                        };
+                    }
+                }
+            </script>
+            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
+    </body>
+</html>

@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Trading history
+{% endblock %}
+
+{% block main %}
+<tbody>
+    <h3> Your trading history </h3>
+    <table>
+        <h4> Stock(s) </h4>
+        <tr>
+            <th> Transaction type </th>
+            <th> Symbol </th>
+            <th> Purchace Price </th>
+            <th> Sell Price </th>
+            <th> Amount </th>
+            <th> Date/Time </th>
+        </tr>
+        {% for history in history %}
+        <tr>
+            <td> {{history['Transaction_type']}} </td>
+            <td> {{history['Symbol']}} </td>
+            <td> {{history['Purchase_price'] | usd}} </td>
+            <td> {{history['Sell_price'] | usd}}</td>
+            <td> {{history['Amount']}} </td>
+            <td> {{history['Date']}} </td>
+        </tr>
+        {% endfor %}
+    </table>
+</tbody>
+{% endblock %}

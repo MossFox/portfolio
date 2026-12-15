@@ -1,0 +1,146 @@
+{% load static %}
+{% load custom_filters %}
+<link href="{% static 'styles.css' %}" rel="stylesheet">
+
+<style>
+    .editable-cell input {
+        display: none;
+        width: 100px;
+    }
+    .editable-cell.editing span {
+        display: none;
+    }
+    .editable-cell.editing input {
+        display: inline-block;
+    }
+</style>
+<a href="/">Back</a>
+<p>Schedule viewer / editor</p> 
+
+<div>
+    <form method="get" action="{% url 'schedule_editor' %}">
+        <label for="pup-select">Select a Pup:</label>
+        <select id="pup-select" name="pup" onchange="this.form.submit()">
+            <option value="">-- Choose a Pup --</option>
+            {% for p in pups %}
+                <option value="{{ p.id }}" {% if p.id|stringformat:"s" == selected_pup_id %}selected{% endif %}>{{ p.name }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+<div id="s_box"> Add new schedule </div>
+
+<button id ="add_s" type="submit">Add schedule</button>
+<div class="schedule_table_div">
+    {% if selected_pup_id %}
+        <h2>Schedule for {{ pups|get_selected_pup:selected_pup_id }}</h2>
+        <table border="1" class="schedule_table">
+            <thead>
+                <tr>
+                    <th>Day</th>
+                    <th>Time</th>
+                    <th>Total Hours</th>
+                    <th>Flexible</th>
+                    <th>Save / Delete</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in schedule %}
+                    <tr>
+                        <form method="post" action="{% url 'update_schedule' item.id %}">
+                            {% csrf_token %}
+                            
+                            <!-- Day (required) -->
+                            <td class="editable-cell" onclick="enableEdit(this)">
+                            <span>{{ item.day }}</span>
+                            <select name="day" style="display:none;">
+                                {% for day in display_days %}
+                                <option value="{{ day }}" {% if day == item.day %}selected{% endif %}>{{ day }}</option>
+                                {% endfor %}
+                            </select>
+                            </td>
+
+                            <!-- Start and End Time -->
+                            <td class="editable-cell" onclick="enableEdit(this)">
+                            <span>{{ item.start_time }} - {{ item.end_time }}</span>
+                            <input type="number" name="start_time" id="start_time_{{ item.id }}" value="{{ item.start_time }}" min="0" max="24" step="1" style="display:none; width: 50px;">
+                            <input type="number" name="end_time" id="end_time_{{ item.id }}" value="{{ item.end_time }}" min="0" max="24" step="1" style="display:none; width: 50px;">
+                            </td>
+
+                            <!-- Total Hours -->
+                            <td class="editable-cell">
+                            <span>{{ item.total_h }}</span>
+                            <input type="number" name="total_h" readonly id="total_h_{{ item.id }}" value="{{ item.total_h }}" style="display:none;">
+                            </td>
+
+                            <!-- Flexible -->
+                            <td class="editable-cell" onclick="enableEdit(this)">
+                            <span>{{ item.flexible|yesno:"Yes,No" }}</span>
+                            <input type="checkbox" name="flexible" {% if item.flexible %}checked{% endif %} style="display:none;">
+                            </td>
+
+                            <!-- Save button -->
+                            <td>
+                                <button type="submit" name="action" value="save">Save</button>
+                                <button type="submit" name="action" value="delete" onclick="return confirm('Are you sure you want to delete this schedule?');">Delete</button>
+                            </td>
+                        </form>
+                        </tr>
+                {% endfor %}
+                    <tr>
+                        <form method="post" action="{% url 'add_schedule' %}">
+                            {% csrf_token %}
+                            
+                            <!-- Day -->
+                            <td>
+                            <select name="day" required>
+                                {% for day in display_days %}
+                                <option value="{{ day }}">{{ day }}</option>
+                                {% endfor %}
+                            </select>
+                            </td>
+                            
+                            <!-- Start and End Time -->
+                            <td>
+                            <input type="number" name="start_time" min="0" max="23" step="1" required style="width: 50px;" placeholder="Start">
+                            -
+                            <input type="number" name="end_time" min="0" max="23" step="1" required style="width: 50px;" placeholder="End">
+                            </td>
+                            
+                            <!-- Total Hours -->
+                            <td>
+                            <input type="number" name="total_h" min="0" step="0.25" required placeholder="Hours">
+                            </td>
+                            
+                            <!-- Flexible -->
+                            <td>
+                            <input type="checkbox" name="flexible">
+                            </td>
+                            
+                            <!-- Save button -->
+                            <td>
+                            <button type="submit">Add</button>
+                            </td>
+                            
+                            <!-- Hidden input to pass selected pup -->
+                            <input type="hidden" name="pup_id" value="{{ selected_pup_id }}">
+                        </form>
+                    </tr>
+            </tbody>
+        </table>
+    {% endif %}
+</div>
+
+<script>
+    // Setup auto total hours for all items on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        add_schedule()
+        pop_pop()
+        {% for item in schedule %}
+            setupAutoTotalHours({{ item.id }});
+        {% endfor %}
+    });
+</script>
+
+<script src="{% static 'scripts.js' %}"></script>

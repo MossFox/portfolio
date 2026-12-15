@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+
+<html lang="en">
+    <head>
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&display=swap" rel="stylesheet">
+        <link href="styles.css" rel="stylesheet">
+        <title>Trivia!</title>
+    </head>
+    <body>
+        <div class="header">
+            <h1>Trivia!</h1>
+        </div>
+
+        <div class="container">
+            <div class="section">
+                <h2>Part 1: Multiple Choice </h2>
+                <hr>
+                <div class="question1"></dic>
+                    <h3> Q1: Orca is the largest species of ?</h3>
+                    <p class="result"></p>
+                    <button class="correct"> Dolphin</button>
+                    <button class="wrong"> Fish </button>
+                    <button class="wrong"> Dog </button>
+                    <button class="wrong"> Whale </button>
+                </div>
+                <!-- TODO: Add multiple choice question here -->
+                <hr>
+                <div class="question2">
+                    <h3> Q2: Orcas' natural enemy is ?</h3>
+                    <p class="result"></p>
+                    <button class="wrong"> Turtles </button>
+                    <button class="wrong"> Human </button>
+                    <button class="wrong"> Dolphins </button>
+                    <button class="correct"> Polar Bear</button>
+                </div>
+                <div class="question3">
+                    <h3> Q3: Orcas live in which ocean?</h3>
+                    <p class="result"></p>
+                    <button class="wrong"> Pacific </button>
+                    <button class="correct"> All Oceans </button>
+                    <button class="wrong"> Atlantic </button>
+                    <button class="wrong"> Indian</button>
+                </div>
+                <div class="question4">
+                    <h3> Q4: How do Orcas Sleep? </h3>
+                    <p class="result"></p>
+                    <button class="wrong"> Belly up </button>
+                    <button class="wrong"> Touching Fins </button>
+                    <button class="wrong"> Under Blankets </button>
+                    <button class="correct"> With one eye open</button>
+                </div>
+                <div class="question5">
+                    <h3> Q5: A group of Orcas is called ? </h3>
+                    <p class="result"></p>
+                    <button class="wrong"> A heard </button>
+                    <button class="wrong"> A murder </button>
+                    <button class="correct"> A pod </button>
+                    <button class="wrong"> A pride </button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Part 2: Free Response</h2>
+                <hr>
+                <h3>Do you think Orcas are awesome? </h3>
+                <p id="P2Result"></p>
+                <form id="answer">
+                    <input type="text" id="user-answer">
+                    <input type="submit" value="submit">
+                </form>
+                <!-- TODO: Add free response question here -->
+            </div>
+        </div>
+    </body>
+</html>
+
+<script>
+    let buttons = document.querySelectorAll('.wrong, .correct');
+    for (let i = 0; i < buttons.length; i++){
+        buttons[i].onclick = function(){
+            let rP = this.parentElement.querySelector('.result');
+            if (this.classList.contains('wrong'))
+            {
+                this.style.backgroundColor = 'red';
+                rP.innerHTML = "Incorrect"
+            }
+            if (this.classList.contains('correct'))
+            {
+                this.style.backgroundColor = 'green';
+                rP.innerHTML = "Correct"
+            }
+        }
+    }
+
+    document.getElementById('answer').addEventListener('submit', function(event) {
+        event.preventDefault();
+        let userAnswer = document.getElementById('user-answer').value;
+        let correctAnswer = "yes";
+        if (userAnswer.toLowerCase() === correctAnswer.toLowerCase()) {
+            document.getElementById('P2Result').textContent = "Correct!";
+            document.getElementById('P2Result').className = "correct1";
+        }
+        else {
+            document.getElementById('P2Result').textContent = "YOU ARE WRONG AND SHOULD FEEL BAD! BOO I SAY! BOO!.";
+            document.getElementById('P2Result').className = "incorrect1";
+            }
+        }
+    );
+    // TODO: Add code to check answers to questions
+</script>

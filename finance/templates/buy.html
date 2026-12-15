@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Buy stocks
+{% endblock %}
+
+{% block main %}
+<tbody>
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <ul class=flashes>
+      {% for message in messages %}
+        <li>{{ message }}</li>
+      {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+    <form action="/buy" method="post">
+        <div class="mb-3">
+            <h3> Buy a stock </h3>
+            <input autocomplete="off" autofocus class="form-control mx-auto w-auto" name="symbol" placeholder="Stock symbol" type="text">
+            <input autocomplete="off" autofocus class="form-control mx-auto w-auto" name="shares" placeholder="How many" type="text">
+        </div>
+        <button class="btn btn-primary" type="submit">Buy Stock(s)</button>
+    </form>
+</tbody>
+{% endblock %}

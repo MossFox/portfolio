@@ -1,0 +1,93 @@
+#s_box, #p_box, #staff_box, #schedule_block {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: absolute;
+    background-color: white;
+    border: 1px solid black;
+    padding: 10px;
+    z-index: 1000;
+    height: 250px;
+    width: 250px;
+  
+    position: fixed;
+    top: calc(50% - 50px);
+    left: calc(50% + 80px);
+    transform: translate(-50%, -50%);
+  }
+
+.container, .details {
+    display: flex;
+    justify-content: space-between; /* optional: adds space between boxes */
+}
+  
+.actions_container, .details, .staff, .pup_details {
+    width: 48%; /* or any fixed width like 300px */
+    border: 1px solid #ccc;
+    padding: 10px;
+}  
+
+.entry {
+    order: 9999; /* Default if no override is applied */
+}
+
+.matched {
+    background-color: #d4edda; /* light green */
+    color: #155724;            /* dark green text */
+    font-weight: bold;
+    border: 2px solid #28a745;
+}
+
+.over {
+    background-color: #fff3cd;
+    color: #856404;
+    font-weight: bold;
+    border: 2px solid #ffc400;
+}
+
+.under {
+    background-color: #f8d7da;
+    color: #721c24;
+    font-weight: bold;
+    border: 2px solid #7a0321;
+}
+
+.clash {
+    background-color: #ffdddd;
+    color: #a00;
+    font-weight: bold;
+}
+
+.match-false, .red {
+    background-color: red;
+    color: white;
+}
+
+.match-true, .green {
+    background-color: green;
+    color: white;
+}
+
+.match-unknown {
+    background-color: lightgray;
+}
+
+.Match_table table tr:hover, .schedule_table_div table tr:hover, .sticky-block-table table tr:hover {
+    background-color: #0099ff; /* Light blue highlight */
+    cursor: pointer; /* Optional: show pointer on hover */
+}
+
+.schedule_table {
+    width: 1000px;           /* Fixed width */
+    height: 300px;          /* Fixed height */
+    table-layout: fixed;    /* Prevents columns from resizing based on content */
+    overflow: hidden;       /* Optional: hides overflowed content */
+    border-collapse: collapse; /* Optional: makes borders look cleaner */
+}
+
+td {
+    text-align: center;
+    vertical-align: middle;
+}

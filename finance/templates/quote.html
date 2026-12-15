@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Stock quote
+{% endblock %}
+
+{% block main %}
+<tbody>
+    <form action="/quote" method="post">
+        <div class="mb-3">
+            <h3> Quote a stock </h3>
+            <input autocomplete="off" autofocus class="form-control mx-auto w-auto" name="symbol" placeholder="Stock Symbol" type="text">
+        </div>
+        <button class="btn btn-primary" type="submit">Look up</button>
+        {% if symbol is not none %}
+            <table>
+                <h4> Stock </h4>
+                <tr>
+                    <th> Symbol </th>
+                    <th> Price </th>
+                </tr>
+                <tr>
+                    <td> {{symbol.symbol}}</td>
+                    <td> {{symbol.price | usd}}</td>
+                </tr>
+            </table>
+         {% endif %}
+    </form>
+</tbody>
+{% endblock %}
